@@ -203,7 +203,7 @@ hi=m.hands.map(v=>add('hands',[v.name,v.color,1,1,v.price],{h:R(v.h),m:R(v.m),s:
 ri=m.strap.map(v=>add('strap',[v.name,v.color,1,v.price],R(v.l)));
 MODELS[id]={size:si,ds:si[m.size.indexOf(41)]??si[si.length-1],so:m.strapOffset,du:!!m.dialUnder,rg:m.rg,def:{case:ci,bezel:bi[0],dial:di[0],hands:hi[0],strap:ri[0]}};
 const ls=[R(m.case.l),...m.bezel.map(v=>R(v.l)),...m.dial.flatMap(v=>v.date&&v.date.cy?[R(v.l),R(v.date.cy)]:[R(v.l)]),...m.strap.map(v=>R(v.l)),...m.hands.flatMap(v=>[R(v.h),R(v.m),R(v.s),...(v.g?[R(v.g)]:[])])];ls.forEach(l=>prel(l.f))}
-async function loadModels(){for(const id of['submariner-steel','submariner-rolesor','submariner-gold','datejust-steel','datejust-everose','datejust-yellow','gmt-steel','gmt-left','gmt-rolesor','gmt-rolesor-everose','gmt-gold','gmt-everose','chrono-steel','chrono-rolesor','chrono-gold','chrono-everose','status-gold','status-white','status-everose']){try{const m=await(await fetch('img/'+id+'.json?v=10')).json();addModel(id,'img/',m)}catch(e){console.warn('model '+id,e)}}if(bLoad()){setTimeout(()=>document.getElementById('builder')?.scrollIntoView(),300)}else if(MODELS['datejust-steel']&&!D.case[st.case].m){const M=MODELS['datejust-steel'];st={...st,...M.def,size:M.ds};fix()}draw();renderG()}
+async function loadModels(){for(const id of['submariner-steel','submariner-rolesor','submariner-gold','datejust-steel','datejust-everose','datejust-yellow','gmt-steel','gmt-left','gmt-rolesor','gmt-rolesor-everose','gmt-gold','gmt-everose','chrono-steel','chrono-rolesor','chrono-gold','chrono-everose','status-gold','status-white','status-everose']){try{const m=await(await fetch('img/'+id+'.json?v=10')).json();addModel(id,'img/',m)}catch(e){console.warn('model '+id,e)}}if(bLoad()){setTimeout(()=>document.getElementById('builder')?.scrollIntoView(),300)}else if(MODELS['datejust-steel']&&!D.case[st.case].m){const M=MODELS['datejust-steel'];st={...st,...M.def,size:M.ds};fix()}draw();renderG();cartLoad()}
 let SCN=0;
 /* ---- кольцо между безелем и циферблатом (рехаут), только Submariner ----
    k  — во сколько раз уменьшены циферблат и стрелки, чтобы освободить место под кольцо
@@ -356,7 +356,9 @@ $('#cp').innerHTML=h;['fn','fp','fa'].forEach((i,k)=>{if($('#'+i))$('#'+i).value
 
 {const t=$('#tabs');let x0,s0,mvd=0;t.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse')return;x0=e.clientX;s0=t.scrollLeft;mvd=0;t.dataset.d=1});addEventListener('pointermove',e=>{if(!t.dataset.d)return;const d=e.clientX-x0;if(Math.abs(d)>4)mvd=1;t.scrollLeft=s0-d});addEventListener('pointerup',()=>{delete t.dataset.d});t.addEventListener('click',e=>{if(mvd){e.stopPropagation();e.preventDefault();mvd=0}},true)}
 
-const TRS=`цена в долларах для удобства, оплата в сумах|price in USD for convenience, payment in UZS|dollardagi narx qulaylik uchun, to‘lov so‘mda
+const TRS=`Мы используем cookies, чтобы сохранять вашу корзину и улучшать сайт.|We use cookies to save your cart and improve the site.|Savatingizni saqlash va saytni yaxshilash uchun cookie fayllardan foydalanamiz.
+Понятно|Got it|Tushunarli
+цена в долларах для удобства, оплата в сумах|price in USD for convenience, payment in UZS|dollardagi narx qulaylik uchun, to‘lov so‘mda
 Цена в долларах указана для удобства. Оплата — в сумах.|The USD price is shown for convenience. Payment is in UZS.|Dollardagi narx qulaylik uchun ko‘rsatilgan. To‘lov so‘mda.
 Seiko · сапфировое стекло · сталь 904L · гарантия 1 год|Seiko · sapphire crystal · 904L steel · 1-year warranty|Seiko · safir oyna · 904L po‘lat · 1 yil kafolat
 Не нашли свои часы?|Didn’t find your watch?|Soatingizni topmadingizmi?
@@ -881,5 +883,18 @@ function phOk(v){const d=v.replace(/\D/g,'');return d.startsWith('998')?d.length
 document.addEventListener('input',e=>{const t=e.target;if(t.id!=='fp'&&t.id!=='cn2')return;const em=document.getElementById(t.id==='fp'?'er':'cr');if(em)em.textContent='';const f=phFmt(t.value);if(f!==t.value){t.value=f;t.setSelectionRange(f.length,f.length)}});
 document.addEventListener('focusin',e=>{const t=e.target;if((t.id==='fp'||t.id==='cn2')&&!t.value)t.value='+998 '});
 document.addEventListener('focusout',e=>{const t=e.target;if((t.id==='fp'||t.id==='cn2')&&t.value.trim()==='+998')t.value=''});
+</script>
+<script>
+const CK=['case','bezel','dial','hands','strap'];
+function cartSave(){try{localStorage.setItem('asrlux_cart',JSON.stringify(cart.map(c=>({p:c.p,st:c.st,fp:Object.fromEntries(CK.map(k=>{const v=D[k][c.st[k]];return[k,v?[v[0],v.m||'']:null]}))}))))}catch(e){}}
+function cartLoad(){try{const a=JSON.parse(localStorage.getItem('asrlux_cart')||'[]');if(!Array.isArray(a)||!a.length)return;const out=[];
+for(const it of a){const s={...it.st};let ok=true;for(const k of CK){const f=it.fp&&it.fp[k];if(!f){ok=false;break}let i=D[k][s[k]]&&D[k][s[k]][0]===f[0]&&(D[k][s[k]].m||'')===f[1]?s[k]:D[k].findIndex(v=>v[0]===f[0]&&(v.m||'')===f[1]);if(i<0){ok=false;break}s[k]=i}
+if(ok&&!cart.some(c=>JSON.stringify(c.st)===JSON.stringify(s)))out.push({st:s,p:total(s)})}
+cart.push(...out);rc()}catch(e){console.warn('cart',e)}}
+{const r1=rc;rc=function(...a){const x=r1(...a);cartSave();return x}}
+(function(){let ok=0;try{ok=localStorage.getItem('asrlux_ck')}catch(e){}if(ok)return;const b=document.createElement('div');b.id='ckb';
+b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:560px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25)';
+b.innerHTML='<span style="flex:1">Мы используем cookies, чтобы сохранять вашу корзину и улучшать сайт.</span><button style="background:var(--ac);color:#111;border:0;border-radius:8px;padding:8px 14px;font:500 13px inherit;cursor:pointer">Понятно</button>';
+b.querySelector('button').onclick=()=>{try{localStorage.setItem('asrlux_ck','1')}catch(e){}b.remove()};document.body.appendChild(b);if(window.tx)tx(b)})();
 </script>
 </body></html>
